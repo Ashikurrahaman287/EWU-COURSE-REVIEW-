@@ -1,0 +1,328 @@
+# TASK 09 — RATING & REVIEW ENGINE
+
+## Objective
+
+Build the rating calculation and review aggregation engine for CourseLens.
+
+The system must calculate faculty and course ratings using published student reviews only.
+
+Ratings must be accurate, transparent, resistant to manipulation, and automatically updated when review moderation status changes.
+
+## 1. Inspect Before Coding
+
+Before making changes:
+
+- Inspect Tasks 1–8 and their completion reports.
+- Review the existing review submission schema.
+- Review rating categories and weights.
+- Review review statuses and moderation history.
+- Review faculty, course, offering, and academic term relationships.
+- Review RLS policies and database functions.
+- Check Git status and preserve all existing work.
+
+Do not recreate existing tables or duplicate functionality.
+
+If the review submission system is incomplete, report the blockers before implementing the aggregation engine.
+
+## 2. Rating Categories and Weights
+
+Use these exact categories and weights:
+
+| Rating Category | Weight |
+|---|---:|
+| Teaching effectiveness | 25% |
+| Subject knowledge | 20% |
+| Explanation and communication | 15% |
+| Class engagement | 10% |
+| Assessment fairness | 15% |
+| Grading transparency | 15% |
+| **Total** | **100%** |
+
+Each category receives a rating from 1 to 5.
+
+Calculate the weighted overall rating using:
+
+`Overall Rating = (Teaching Effectiveness × 0.25) + (Subject Knowledge × 0.20) + (Explanation × 0.15) + (Class Engagement × 0.10) + (Assessment Fairness × 0.15) + (Grading Transparency × 0.15)`
+
+Requirements:
+- Calculate automatically.
+- Never accept a user-submitted overall rating.
+- Never allow administrators to manually edit calculated scores.
+- Keep full calculation precision in the database.
+- Round only for display, preferably to one decimal place.
+
+## 3. Eligible Reviews
+
+Only reviews with status `Published` may contribute to ratings.
+
+Exclude:
+- Pending reviews.
+- Rejected reviews.
+- Withdrawn reviews.
+- Deleted or otherwise ineligible records.
+
+When a published review is edited and returned to Pending, immediately exclude it from the public aggregate until it is approved again.
+
+When a published review is withdrawn, recalculate the affected aggregates.
+
+Prevent duplicate reviews from inflating rating totals.
+
+## 4. Rating Aggregation Levels
+
+Calculate ratings at three levels.
+
+### A. Course Offering Rating
+
+The most specific level.
+
+Group by:
+- Course.
+- Faculty.
+- Academic term.
+- Section / course offering.
+
+Display:
+- Overall weighted rating.
+- Individual category averages.
+- Number of published reviews.
+
+### B. Faculty Rating
+
+Aggregate published reviews across eligible course offerings taught by the same faculty member.
+
+Display:
+- Overall rating.
+- Category averages.
+- Total published review count.
+- Number of distinct courses reviewed.
+
+Do not treat course offerings as equally weighted ratings. Calculate from eligible review records so each review contributes consistently.
+
+### C. Course Rating
+
+Aggregate published reviews for the same course across faculty members and course offerings.
+
+Display:
+- Overall rating.
+- Category averages.
+- Total published review count.
+- Number of faculty members reviewed.
+
+Clearly distinguish the course-level rating from individual faculty teaching ratings.
+
+## 5. Sample Size and Confidence Labels
+
+Use these initial display thresholds:
+
+| Published Reviews | Display Status |
+|---|---|
+| 0–2 | Insufficient data |
+| 3–4 | Provisional rating |
+| 5+ | Standard rating |
+
+Requirements:
+- Always show the exact published review count.
+- Show a clear warning for provisional ratings.
+- Do not present insufficient data as a reliable ranking.
+- Do not hide legitimate published reviews merely because the sample is small.
+- These thresholds are display policies, not statistical confidence intervals.
+
+Example:
+
+`4.2 / 5 — Provisional rating — Based on 4 reviews`
+
+## 6. Course Experience Aggregation
+
+Aggregate the structured course-experience fields from published reviews.
+
+Support:
+- Course difficulty.
+- Workload.
+- Attendance expectations.
+- Exam preparation requirements.
+- Course recommendation percentage.
+
+Requirements:
+- Show response counts for each metric.
+- Exclude missing answers from that metric's denominator.
+- Display distributions rather than inventing a single score where appropriate.
+- Calculate recommendation percentage using only Yes/No responses.
+- Clearly label all results as student-reported experiences.
+
+Example:
+
+`78% recommend this course (based on 18 responses)`
+
+Never display a percentage without its response count.
+
+## 7. Rating Display Components
+
+Build reusable components for:
+
+- Overall rating.
+- Five-point rating scale.
+- Category breakdown.
+- Review count.
+- Sample-size status.
+- Recommendation percentage.
+- Course difficulty distribution.
+- Workload distribution.
+
+Use consistent formatting across:
+- Faculty directory cards.
+- Faculty profile pages.
+- Course directory cards.
+- Course detail pages.
+- Course comparison pages.
+- Review detail pages.
+
+Do not display a zero rating when no reviews exist. Show `No ratings yet` or `Insufficient data`.
+
+## 8. Sorting and Ranking
+
+Prepare rating-based sorting for:
+- Highest-rated faculty.
+- Highest-rated courses.
+- Most-reviewed faculty.
+- Most-reviewed courses.
+
+Requirements:
+- Clearly identify the number of reviews behind each rating.
+- Do not rank entities with insufficient data as if they were statistically reliable.
+- Keep alphabetical sorting available.
+- Do not create a single misleading university-wide leaderboard.
+- Do not allow paid placements or administrator manipulation of rating results.
+
+## 9. Automatic Recalculation
+
+Ensure aggregates update when:
+- A review becomes Published.
+- A published review becomes Pending.
+- A published review becomes Rejected.
+- A review is Withdrawn.
+- A published review is edited and reapproved.
+
+Use reliable database functions, triggers, views, or another appropriate architecture.
+
+Requirements:
+- Avoid stale cached ratings.
+- Handle concurrent review moderation safely.
+- Recalculate only affected entities where practical.
+- Keep the source review records as the source of truth.
+
+Document how aggregate consistency is maintained.
+
+## 10. Database and Performance
+
+Inspect existing architecture before choosing an implementation.
+
+Possible approaches:
+- PostgreSQL views.
+- Materialized views with reliable refresh.
+- Database functions and triggers.
+- Secure server-side aggregation.
+
+Choose an approach that guarantees accurate public results.
+
+Requirements:
+- Appropriate indexes.
+- Efficient aggregation queries.
+- Consistent decimal precision.
+- Safe handling of missing values.
+- No duplicate counting.
+- No client-side trust for rating calculations.
+
+Do not expose unpublished review information through aggregation endpoints.
+
+## 11. Security and Integrity
+
+Implement:
+- Public access only to approved aggregate data.
+- Server/database-controlled calculations.
+- No manual score manipulation.
+- No client-submitted aggregate values.
+- RLS compatibility.
+- Protection against duplicate counting.
+- Auditability of moderation-related rating changes.
+
+Do not expose student identities or private verification information.
+
+## 12. Testing
+
+Test:
+
+### Calculation accuracy
+- All ratings equal 1.
+- All ratings equal 5.
+- Mixed category ratings.
+- Correct weighted calculation.
+- Decimal precision.
+- Missing or invalid rating values.
+
+### Review eligibility
+- Pending reviews excluded.
+- Published reviews included.
+- Rejected reviews excluded.
+- Withdrawn reviews excluded.
+- Published-to-Pending transition recalculates correctly.
+- Reapproval restores the review's contribution.
+
+### Aggregation
+- Correct course offering rating.
+- Correct faculty rating.
+- Correct course rating.
+- Correct category averages.
+- Correct review counts.
+- Correct course experience distributions.
+- Correct recommendation percentage.
+
+### Thresholds
+- Two reviews: insufficient data.
+- Three reviews: provisional.
+- Four reviews: provisional.
+- Five reviews: standard rating.
+
+Also test concurrent moderation, query performance, RLS, and production build.
+
+Use deterministic test data only in an isolated test environment. Never insert fake reviews into production.
+
+## 13. Documentation
+
+Create:
+- RATING_METHODOLOGY.md
+- RATING_AGGREGATION_ENGINE.md
+
+Update:
+- PROJECT_OVERVIEW.md
+- ARCHITECTURE.md
+- SECURITY.md
+
+Document formulas, aggregation levels, sample thresholds, course-experience calculations, automatic recalculation, and ranking rules.
+
+## 14. Development Rules
+
+- Complete Task 9 only.
+- Do not redesign the homepage.
+- Do not build new review submission forms.
+- Do not build the complete admin dashboard.
+- Do not fabricate ratings or reviews.
+- Do not modify the mandatory `@std.ewubd.edu` email restriction.
+- Do not deploy to production.
+- Do not perform destructive database operations.
+- Preserve all existing user changes.
+
+## Completion Report
+
+Provide:
+1. Files created or modified.
+2. Rating formula implementation.
+3. Aggregation levels completed.
+4. Sample-size thresholds implemented.
+5. Course-experience aggregation.
+6. Automatic recalculation mechanism.
+7. Database and performance changes.
+8. Security and RLS changes.
+9. Tests executed and results.
+10. Remaining issues or dependencies.
+
+**Scope restriction:** Complete Task 9 only. Do not start Task 10.
