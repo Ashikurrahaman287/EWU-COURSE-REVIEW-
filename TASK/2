@@ -1,0 +1,434 @@
+# TASK 02 — POSTGRESQL DATABASE ARCHITECTURE
+
+**Project:** CourseLens  
+**Product:** Independent Academic Review Platform  
+**Initial University:** East West University, Bangladesh  
+**Task:** 2 of 12
+
+## OBJECTIVE
+
+Design and implement the complete foundational PostgreSQL database architecture for CourseLens.
+
+The application is being built from scratch.
+
+The database must support:
+- Multiple universities in the future.
+- University departments.
+- Faculty members.
+- Academic courses.
+- Semester-specific course offerings.
+- Verified student accounts.
+- Pseudonymous public identities.
+- Faculty and course reviews.
+- Individual rating categories.
+- Review moderation.
+- Review reporting.
+- Administrative audit logs.
+
+Build a normalized, secure and scalable relational database.
+
+## 1. INSPECT THE EXISTING PROJECT
+
+Before implementation:
+
+- Read PROJECT_OVERVIEW.md.
+- Read ARCHITECTURE.md.
+- Read SECURITY.md.
+- Inspect the current Supabase configuration.
+- Inspect existing migrations, if any.
+- Verify the current Git branch and working-tree status.
+
+Preserve all Task 1 work.
+
+Do not recreate the application or overwrite existing configuration.
+
+## 2. DATABASE TABLES
+
+Implement the following core tables.
+
+### A. University Management
+
+**universities**
+- id
+- name
+- slug
+- country
+- website
+- logo_url
+- is_active
+- created_at
+
+Initially support East West University.
+
+Do not invent additional universities.
+
+### B. Academic Departments
+
+**departments**
+- id
+- university_id
+- name
+- code
+- description
+- is_active
+- created_at
+
+A university can have multiple departments.
+
+Department names and codes must be unique within their university where appropriate.
+
+### C. Faculty Management
+
+**faculty**
+- id
+- university_id
+- department_id
+- full_name
+- designation
+- profile_image
+- biography
+- is_active
+- created_at
+- updated_at
+
+A faculty member must belong to a valid university and department.
+
+### D. Course Management
+
+**courses**
+- id
+- university_id
+- department_id
+- course_code
+- course_title
+- credit_hours
+- description
+- is_active
+- created_at
+
+Course codes must be unique within their university.
+
+### E. Academic Terms
+
+**academic_terms**
+- id
+- university_id
+- term_name
+- academic_year
+- start_date
+- end_date
+- is_active
+- created_at
+
+Support semester names such as Spring, Summer and Fall.
+
+### F. Course Offerings
+
+**course_offerings**
+- id
+- university_id
+- course_id
+- faculty_id
+- academic_term_id
+- section
+- created_at
+
+This table represents a specific faculty member teaching a specific course in a specific semester and section.
+
+The design must support multiple faculty members teaching the same course.
+
+### G. Student Profiles
+
+**student_profiles**
+- id (references authenticated user)
+- university_id
+- public_username
+- verification_status
+- account_status
+- created_at
+- updated_at
+
+The public username must be unique within the platform.
+
+Never store student email addresses or student IDs in publicly accessible profile records.
+
+### H. Student Verification
+
+**student_verifications**
+- id
+- student_id
+- verification_method
+- verification_status
+- verified_at
+- expires_at
+- reviewed_by
+- created_at
+
+Keep private verification information separate from public profiles.
+
+Never expose verification evidence or private student identifiers through public queries.
+
+### I. Reviews
+
+**reviews**
+- id
+- student_id
+- course_offering_id
+- overall_rating
+- course_difficulty
+- workload_level
+- would_recommend
+- teaching_style
+- positive_feedback
+- improvement_feedback
+- moderation_status
+- published_at
+- created_at
+- updated_at
+
+Requirements:
+
+- One review per student per course offering.
+- Enforce duplicate prevention at database level.
+- Support pending, published, rejected and withdrawn statuses.
+- Only eligible verified students can submit reviews.
+- Students can update or withdraw their own reviews according to application policy.
+- Public users must only access published reviews.
+- Private student identities must never appear in public review queries.
+
+### J. Review Ratings
+
+**review_ratings**
+- id
+- review_id
+- teaching_effectiveness
+- subject_knowledge
+- communication
+- class_engagement
+- assessment_fairness
+- grading_transparency
+- created_at
+
+Every rating must be between 1 and 5.
+
+Use database constraints to enforce valid values.
+
+The overall rating must be calculated from the six categories using these weights:
+
+- Teaching effectiveness: 25%
+- Subject knowledge: 20%
+- Communication: 15%
+- Class engagement: 10%
+- Assessment fairness: 15%
+- Grading transparency: 15%
+
+Do not allow administrators to manually edit aggregate ratings.
+
+Store sufficient precision for calculations and define a consistent rounding policy.
+
+### K. Review Reporting
+
+**review_reports**
+- id
+- review_id
+- reporter_id
+- report_reason
+- report_description
+- status
+- created_at
+- resolved_at
+
+Prevent duplicate active reports from the same reporter for the same review.
+
+### L. Moderation Logs
+
+**moderation_logs**
+- id
+- review_id
+- admin_id
+- action
+- reason
+- created_at
+
+Maintain an audit trail of moderation actions.
+
+### M. Review Reactions
+
+**review_reactions**
+- id
+- review_id
+- student_id
+- reaction_type
+- created_at
+
+Support helpful and not-helpful reactions.
+
+One reaction per student per review.
+
+## 3. DATABASE RELATIONSHIPS
+
+Establish appropriate foreign keys and referential integrity.
+
+Important relationships:
+
+- University → Departments
+- University → Faculty
+- University → Courses
+- University → Academic Terms
+- Department → Faculty
+- Department → Courses
+- Course → Course Offerings
+- Faculty → Course Offerings
+- Academic Term → Course Offerings
+- Course Offering → Reviews
+- Student → Reviews
+- Review → Review Ratings
+- Review → Reports
+- Review → Moderation Logs
+- Review → Reactions
+
+Use UUID primary keys where appropriate.
+
+Define deletion behavior carefully. Avoid cascading deletion of historical reviews when faculty, courses or students are deactivated.
+
+## 4. SECURITY AND ROW LEVEL SECURITY
+
+This is a critical requirement.
+
+Implement PostgreSQL RLS policies.
+
+Define access rules for:
+
+PUBLIC:
+- Read active university, department, faculty and course information.
+- Read published reviews.
+- Read safe aggregated rating information.
+
+VERIFIED STUDENTS:
+- Submit reviews only when eligible.
+- Read and manage their own reviews.
+- Report inappropriate reviews.
+- Manage their own public usernames.
+- Submit helpful reactions.
+
+ADMINISTRATORS:
+- Manage academic data.
+- Moderate reviews.
+- Process verification requests.
+- View restricted verification records only with appropriate permissions.
+- Access moderation logs.
+
+IMPORTANT:
+
+- Never expose student identities publicly.
+- Never allow users to change their own verification status.
+- Never allow clients to directly publish reviews.
+- Never trust frontend authorization.
+- Prevent unauthorized changes to moderation status.
+- Restrict sensitive administrative operations to server-side authorization.
+- Do not expose Supabase service-role credentials.
+
+Document every RLS policy and its purpose.
+
+## 5. DATABASE INDEXES AND PERFORMANCE
+
+Create indexes for:
+
+- University lookups.
+- Department filtering.
+- Faculty searches.
+- Course code searches.
+- Course offerings by semester.
+- Reviews by faculty/course offering.
+- Reviews by publication status.
+- Reviews by student.
+- Review reports by status.
+- Student verification lookups.
+
+Consider appropriate composite indexes and full-text search support.
+
+Avoid creating unnecessary indexes.
+
+## 6. MIGRATIONS
+
+Implement version-controlled SQL migrations.
+
+Requirements:
+
+- Use sequential migration files.
+- Make migrations reproducible.
+- Preserve existing database state.
+- Include constraints and indexes.
+- Include RLS policies.
+- Include necessary triggers and database functions.
+- Do not use destructive migrations without explicit justification.
+
+Create a minimal seed for the known EWU university record only if appropriate.
+
+Do not fabricate faculty, department or course data.
+
+## 7. DATABASE DOCUMENTATION
+
+Create or update:
+
+- DATABASE_SCHEMA.md
+- DATABASE_RELATIONSHIPS.md
+- DATABASE_SECURITY.md
+- DATABASE_MIGRATIONS.md
+
+Document:
+- Tables and columns.
+- Foreign keys.
+- Constraints.
+- Rating calculation.
+- RLS policies.
+- Access permissions.
+- Indexes.
+- Migration instructions.
+
+## 8. TESTING
+
+Test:
+
+- Foreign key integrity.
+- Duplicate review prevention.
+- Rating range constraints.
+- Rating calculation.
+- Public review visibility.
+- Private identity protection.
+- Student authorization.
+- Admin authorization.
+- Unauthorized modification attempts.
+- Migration reproducibility.
+
+Use realistic test accounts and test data.
+
+Never use actual student personal information.
+
+## 9. PRODUCTION SAFETY
+
+- Do not expose credentials.
+- Do not overwrite existing database records.
+- Do not reset a connected production database.
+- Do not run destructive SQL.
+- Do not deploy the application.
+- Do not merge into the production branch.
+- If Supabase credentials are unavailable, prepare and validate migrations locally and clearly report that remote deployment has not occurred.
+
+## 10. COMPLETION REPORT
+
+Provide:
+
+1. All tables implemented.
+2. Database relationship summary.
+
+3. SQL migration files created.
+4. Constraints and indexes.
+5. RLS policies.
+6. Rating calculation implementation.
+7. Security test results.
+8. Migration execution status.
+9. Files modified.
+10. Remaining issues.
+
+

@@ -1,0 +1,227 @@
+# TASK 01 — BUILD PROJECT FOUNDATION FROM SCRATCH
+
+**Project:** CourseLens (Working Brand Name)  
+**Product:** Independent EWU Faculty & Course Review Platform  
+**Task:** 1 of 12  
+**Execution:** Foundation only
+
+## 1. PROJECT OBJECTIVE
+
+Build the technical foundation of a completely new web application.
+
+This is an independent academic review platform initially designed for East West University (EWU), Bangladesh.
+
+Students will eventually be able to discover faculty members, explore courses, submit teaching reviews and compare academic experiences.
+
+Do not build the complete application in this task.
+
+Focus exclusively on establishing a clean, scalable and production-ready foundation.
+
+## 2. APPROVED TECHNOLOGY STACK
+
+Frontend:
+- Next.js (latest stable version)
+- App Router
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+
+Backend:
+- Next.js server-side architecture
+- PostgreSQL database
+- Supabase PostgreSQL integration
+
+Hosting:
+- Vercel
+
+Version control:
+- GitHub
+
+Use stable compatible dependencies. Avoid unnecessary packages.
+
+## 3. PROJECT CREATION
+
+Create a new Next.js application from scratch.
+
+Requirements:
+- TypeScript enabled.
+- App Router enabled.
+- Tailwind CSS configured.
+- ESLint configured.
+- Use a clean modular directory structure.
+- Configure environment variables.
+- Configure production build scripts.
+
+Use the standard Next.js conventions.
+
+## 4. BRANDING AND DESIGN SYSTEM
+
+Create a minimal academic technology design system inspired by East West University's visual identity.
+
+Proposed palette:
+
+Primary Navy: #0A2342
+Academic Red: #B3262D
+White: #FFFFFF
+Background: #F5F6F8
+Light Grey: #E9EDF2
+Primary Text: #172D46
+Secondary Text: #64748B
+
+Important:
+These are provisional design tokens. Do not claim they are EWU's officially verified brand specifications.
+
+Design requirements:
+- Minimalist.
+- Premium academic platform aesthetic.
+- White-dominant interface.
+- Navy for primary navigation and important headings.
+- Red used selectively for highlights and actions.
+- Subtle borders.
+- Consistent spacing.
+- Clean typography using Geist or Inter.
+- Responsive layouts.
+- Accessible contrast.
+- Subtle hover transitions.
+- Avoid excessive animations.
+- Avoid unnecessary gradients.
+- Avoid excessive rounded cards.
+
+The platform is independent and must not imply official EWU endorsement.
+
+Do not use an unofficially sourced EWU logo. Reserve a logo placement area until an approved asset is provided.
+
+## 5. INITIAL APPLICATION LAYOUT
+
+Create the global application layout.
+
+Prepare:
+- Global typography.
+- Global color tokens.
+- Navigation component.
+- Footer component.
+- Responsive container.
+- Reusable button styles.
+- Reusable input styles.
+- Reusable card styles.
+- Loading and error UI foundations.
+
+Create a minimal homepage placeholder with:
+
+Navigation:
+- Logo / Working Brand
+- Discover
+- Faculty
+- Courses
+- Departments
+- Sign In
+
+Main section:
+- Academic review platform introduction.
+- Search interface placeholder.
+- Brief explanation of the platform.
+- Clear indication that the platform is an independent student initiative.
+
+Footer:
+- About
+- Privacy Policy
+- Terms of Service
+- Contact
+
+These are structural placeholders, not fully implemented features.
+
+## 6. DATABASE CONNECTION FOUNDATION
+
+Prepare the application for Supabase PostgreSQL.
+
+Create:
+- Environment variable template.
+- Server-side database configuration.
+- Supabase client architecture where appropriate.
+- Database connection documentation.
+
+Expected environment variable names:
+
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+
+Security:
+- Never expose the service-role key in client-side code.
+- Never commit .env.local.
+- Add environment files to .gitignore.
+- Do not invent database credentials.
+- Do not create production tables or migrations yet.
+
+## 7. DIRECTORY STRUCTURE
+
+Create a clean structure appropriate for future development.
+
+Prepare logical directories for:
+
+- app
+- components
+- components/ui
+- components/layout
+- lib
+- lib/supabase
+- types
+- config
+- public
+- docs
+
+Adapt this structure to the chosen Next.js conventions.
+
+## 8. DOCUMENTATION
+
+Create:
+
+- PROJECT_OVERVIEW.md
+- ARCHITECTURE.md
+- DESIGN_SYSTEM.md
+- DEVELOPMENT_ROADMAP.md
+- SECURITY.md
+
+Document the actual implementation and future architecture.
+
+## 9. QUALITY CONTROL
+
+Before completing:
+
+- Run TypeScript checks.
+- Run ESLint.
+- Run production build.
+- Verify responsive layout.
+- Check for exposed secrets.
+- Check that the project starts successfully.
+
+Fix all errors caused by your implementation.
+
+## 10. GIT AND VERCEL
+
+- Initialize Git if not already initialized.
+- Preserve the existing branch and unrelated files if a repository already exists.
+- Create an appropriate development branch.
+- Never force-push.
+- Do not deploy to production.
+- Prepare Vercel-compatible configuration.
+- Document deployment instructions.
+
+## 11. TASK COMPLETION REPORT
+
+Report:
+
+1. Project structure.
+2. Technology versions.
+3. Design system implemented.
+4. Homepage foundation completed.
+5. Database integration prepared.
+6. Environment configuration.
+7. Documentation created.
+8. TypeScript and ESLint results.
+9. Production build result.
+10. Git branch and status.
+11. Remaining limitations.
+
+
+
