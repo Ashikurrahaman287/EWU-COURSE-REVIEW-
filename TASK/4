@@ -1,0 +1,287 @@
+# TASK 04 — ACADEMIC DATA MANAGEMENT
+
+## Objective
+
+Build the academic data management system for CourseLens, initially supporting East West University (EWU).
+
+The system must manage:
+- Departments
+- Faculty members
+- Courses
+- Academic semesters
+- Course offerings
+- Faculty-to-course relationships
+
+The architecture must support adding other universities in the future without redesigning the database.
+
+## 1. Inspect Before Coding
+
+Before making changes:
+- Inspect the completed work from Tasks 1, 2, and 3.
+- Review the existing database schema and migrations.
+- Review authentication, student verification, authorization, and RLS policies.
+- Review existing components and Git status.
+- Identify existing tables and functionality that can be reused.
+
+Do not assume previous tasks were completed successfully. If a required dependency is missing or broken, report it before proceeding. Do not recreate existing tables or duplicate migrations.
+
+## 2. Academic Database Structure
+
+Use the existing database architecture where possible.
+
+Required entities:
+
+### Universities
+- University ID
+- University name
+- Short name
+- Slug
+- Location
+- Active status
+
+EWU should be the initial university.
+
+### Departments
+- Department ID
+- University ID
+- Department name
+- Department short code
+- Description
+- Active status
+
+### Faculty
+- Faculty ID
+- University ID
+- Department ID
+- Faculty name
+- Designation
+- Academic qualifications (optional)
+- Profile description (optional)
+- Profile image (optional)
+- Active status
+
+Do not publish private contact information or personal details without authorization.
+
+### Courses
+- Course ID
+- University ID
+- Department ID
+- Course code
+- Course title
+- Credit hours
+- Course description
+- Active status
+
+Course codes must be unique within the relevant university.
+
+### Academic Terms
+- Term ID
+- University ID
+- Term name
+- Academic year
+- Start date (optional)
+- End date (optional)
+- Active status
+
+Support common semester naming formats without hardcoding a single university's academic calendar.
+
+### Course Offerings
+
+A course offering represents a specific course taught by a specific faculty member during a particular academic term.
+
+Fields:
+- Offering ID
+- University ID
+- Course ID
+- Faculty ID
+- Academic term ID
+- Section
+- Active status
+
+Enforce valid relationships and prevent accidental duplicate offerings.
+
+## 3. Faculty and Course Relationships
+
+Implement the relationship:
+
+University → Department → Course → Course Offering → Faculty → Academic Term
+
+Requirements:
+- A faculty member may teach multiple courses.
+- A course may be taught by multiple faculty members.
+- A course may have multiple sections.
+- Historical course offerings must remain available for review history.
+- Deactivating a faculty member or course must not delete historical reviews or offerings.
+
+Use foreign keys and appropriate constraints.
+
+## 4. Admin Academic Management
+
+Create protected admin interfaces for managing:
+
+- Departments
+- Faculty members
+- Courses
+- Academic terms
+- Course offerings
+
+Admin functionality:
+- Create records
+- Edit records
+- Activate/deactivate records
+- Search records
+- Filter by department, course, faculty, or term
+- View related records
+
+Only authorized administrators can create or modify academic data.
+
+Enforce permissions on the server and database. Hiding admin buttons in the frontend is not sufficient.
+
+Do not allow ordinary students to modify academic records.
+
+## 5. Data Import
+
+Where practical, implement CSV import for departments, faculty, and courses.
+
+Requirements:
+- Provide a downloadable CSV template.
+- Validate column names and required fields.
+- Preview records before importing.
+- Detect duplicate records.
+- Show invalid rows and clear error messages.
+- Require administrator confirmation before saving.
+- Never silently overwrite existing records.
+
+If this feature would compromise the scope or security of the task, document it as a future enhancement rather than implementing an unsafe shortcut.
+
+## 6. Public Academic Directory APIs
+
+Create secure server-side data access for:
+
+- Department listing
+- Faculty listing
+- Course listing
+- Academic term listing
+- Course offering lookup
+
+Support:
+- Search by faculty name
+- Search by course code
+- Search by course title
+- Filter by department
+- Filter by academic term
+- Pagination
+- Active-record filtering
+
+Public visitors may read active academic directory records.
+
+Only published academic information should be publicly accessible.
+
+## 7. Review System Compatibility
+
+Prepare the academic data structure for the review system.
+
+Every review must eventually connect to:
+- A verified student
+- A course offering
+- A course
+- A faculty member
+- An academic term
+
+Do not build the review submission system in this task.
+
+Do not create fabricated reviews or ratings.
+
+Preserve historical relationships even when academic records are deactivated.
+
+## 8. Data Accuracy and EWU Records
+
+Important:
+- Do not invent EWU departments, faculty members, course codes, or academic records.
+- Do not generate fake faculty profiles.
+- Do not scrape unauthorized private information.
+- Use official, verifiable sources or administrator-provided information.
+- If actual EWU academic data is unavailable, build the management interfaces and database structure with only the existing EWU university record.
+
+Record data provenance where appropriate so administrators can identify the source of imported academic records.
+
+## 9. UI and Design
+
+Maintain the existing CourseLens design system:
+- Navy: #0A2342
+- Red: #B3262D
+- White: #FFFFFF
+- Background: #F5F6F8
+- Light grey: #E9EDF2
+
+Build:
+- Admin academic management dashboard
+- Department management page
+- Faculty management page
+- Course management page
+- Academic term management page
+- Course offering management page
+
+Public-facing pages should be responsive, minimal, and consistent with the existing design.
+
+Do not imply that CourseLens is officially operated or endorsed by EWU.
+
+## 10. Security and Validation
+
+Implement and test:
+- Server-side administrator authorization
+- Supabase RLS policies
+- Foreign-key integrity
+- Unique constraints
+- Input validation
+- Safe CSV parsing
+- Protection against unauthorized data modification
+- Protection against accidental deletion of historical records
+- Appropriate audit logging
+
+Never expose the Supabase service-role key to the browser.
+
+## 11. Testing
+
+Test:
+- Department creation and editing
+- Faculty creation and editing
+- Course creation and editing
+- Academic term creation
+- Course offering creation
+- Faculty-course-term relationships
+- Duplicate course code prevention
+- Duplicate offering prevention
+- Search and filtering
+- Pagination
+- Unauthorized modification attempts
+- RLS policies
+- Historical record preservation
+
+Do not use fake academic records as production seed data.
+
+## 12. Documentation
+
+Update:
+- PROJECT_OVERVIEW.md
+- ARCHITECTURE.md
+- SECURITY.md
+
+Create:
+- ACADEMIC_DATA_MANAGEMENT.md
+
+Document the schema, relationships, admin permissions, CSV import format, and how administrators add verified EWU academic records.
+
+## Completion Report
+
+Provide:
+1. Files created or modified.
+2. Database migrations created.
+3. Academic entities implemented.
+4. Admin pages implemented.
+5. Search and filtering functionality.
+6. CSV import status.
+7. Security and RLS changes.
+8. Tests executed and results.
+9. Any remaining configuration or dependencies.
+
