@@ -1,0 +1,202 @@
+# TASK 03 — AUTHENTICATION & STUDENT VERIFICATION
+
+## Objective
+Build a secure authentication and student verification system for CourseLens using Supabase Auth. Only students with an official EWU student email address may register and sign in.
+
+## 1. Mandatory EWU Student Email Restriction
+
+**This is a strict requirement.**
+
+The only permitted student email domain is:
+
+`@std.ewubd.edu`
+
+Valid example:
+
+`2020-2-10-100@std.ewubd.edu`
+
+Rules:
+- Accept only email addresses ending in `@std.ewubd.edu`.
+- Reject every other email domain, including `@ewubd.edu`, Gmail, Outlook, Yahoo, and all other domains.
+- Apply domain validation during registration, login, and email verification.
+- Validate on both the frontend and backend. Frontend validation alone is not sufficient.
+- Normalize email addresses before validation, including trimming whitespace and handling domain case consistently.
+- Do not allow users to bypass the restriction through direct API requests or Supabase Auth.
+- Show a clear error message when an unauthorized domain is entered: "Only official EWU student email addresses ending in @std.ewubd.edu are allowed."
+- Do not create student accounts for unauthorized email domains.
+
+Do not assume that checking the email suffix alone proves a student is currently enrolled. Email verification confirms control of the email address; student verification status remains a separate authorization step.
+
+## 2. Email Verification Code
+
+Students must receive an email containing a verification code.
+
+Implement:
+- Email-based OTP/code verification.
+- A clear verification-code input screen.
+- Resend-code functionality with a cooldown.
+- Code expiration and attempt limits.
+- Secure handling of verification sessions.
+- Clear success and failure messages.
+
+Use Supabase Auth's supported email OTP functionality where possible. Configure the email template to deliver a readable verification code.
+
+Do not expose verification tokens, secrets, or service-role credentials to the browser.
+
+## 3. Registration
+
+Registration fields:
+- EWU student email
+- Password
+- Confirm password
+- Public username
+
+Requirements:
+- Enforce the exact `@std.ewubd.edu` domain restriction.
+- Require email verification before granting an authenticated student session with access to protected student features.
+- Validate password strength.
+- Enforce unique usernames.
+- Restrict usernames to a safe character set.
+- Never expose the student's email or private identity on public profiles.
+- Registration must not automatically grant verified-student status.
+
+## 4. Login and Account Security
+
+Implement:
+- Student login using the permitted EWU email and password.
+- Logout.
+- Forgot password.
+- Password reset.
+- Secure session management.
+- Session refresh.
+- Protected routes.
+- Appropriate error handling.
+
+Reject unauthorized email domains before attempting student login.
+
+Do not reveal whether an account exists when handling authentication errors.
+
+## 5. Student Verification Status
+
+Implement these statuses:
+
+- Unverified
+- Pending
+- Verified
+- Rejected
+- Suspended
+
+Verification flow:
+1. Student registers with an allowed EWU student email.
+2. Student receives and enters the email verification code.
+3. Student completes their profile.
+4. Student verification status becomes Pending when manual verification is required.
+5. Admin reviews the verification request.
+6. Admin approves or rejects the request.
+7. Only Verified students can submit reviews.
+
+Do not collect NID or unnecessary sensitive documents. Keep any verification evidence private and restrict access to authorized administrators.
+
+## 6. Public Identity and Privacy
+
+- Students choose a public username.
+- Public reviews must not display real names, student IDs, or email addresses.
+- Keep verified identity information separate from public profile information.
+- Do not claim absolute anonymity.
+- Explain that the platform privately verifies student accounts while allowing pseudonymous public participation.
+
+## 7. Authorization and Database Security
+
+Implement server-side authorization for:
+- Public visitors
+- Registered but unverified students
+- Pending students
+- Verified students
+- Administrators
+
+Requirements:
+- Users cannot assign themselves Verified or Admin status.
+- Protect all sensitive operations on the server.
+- Configure Supabase Row Level Security (RLS).
+- Restrict private verification information.
+- Add rate limiting to authentication and verification endpoints.
+- Maintain appropriate audit logs.
+- Never expose the Supabase service-role key in frontend code.
+
+## 8. Required Pages and UI
+
+Create:
+- Student registration
+- Student login
+- Email verification code entry
+- Forgot password
+- Password reset
+- Verification status page
+- Student account dashboard
+
+Design requirements:
+- Minimal academic design.
+- Maintain the EWU-inspired navy, red, white, and neutral color palette.
+- Responsive on desktop and mobile.
+- Clear validation and error messages.
+- Consistent loading, success, and empty states.
+
+## 9. Testing
+
+Test all of the following:
+
+**Allowed email**
+- `2020-2-10-100@std.ewubd.edu` — accepted.
+
+**Blocked emails**
+- `student@gmail.com` — rejected.
+- `student@ewubd.edu` — rejected.
+- `student@outlook.com` — rejected.
+- `student@yahoo.com` — rejected.
+- Any other domain — rejected.
+
+Also test:
+- Registration with a valid domain.
+- Email verification code delivery and validation.
+- Expired and incorrect codes.
+- Resend-code cooldown.
+- Login with an unauthorized domain.
+- Password recovery.
+- Session handling.
+- Attempts to bypass domain restrictions through direct API requests.
+- Attempts to self-assign verified or admin privileges.
+- RLS and private-data access restrictions.
+
+## 10. Documentation
+
+Create or update:
+- `AUTHENTICATION.md`
+- `STUDENT_VERIFICATION.md`
+- `SECURITY.md`
+
+Document the exact allowed email domain, OTP configuration, verification process, authorization rules, and required environment variables.
+
+## 11. Important Development Rules
+
+Before making changes:
+- Inspect the existing Task 1 and Task 2 implementation.
+- Inspect the database schema, migrations, Supabase configuration, RLS policies, and Git status.
+- Preserve existing work.
+- Do not recreate existing tables or duplicate existing functionality.
+- Do not invent credentials or claim email delivery works without testing it.
+- If Supabase email configuration is missing, document exactly what must be configured.
+
+Do not deploy to production, reset databases, or perform destructive operations.
+
+## Completion Report
+
+When finished, report:
+1. Files created or modified.
+2. Authentication functionality implemented.
+3. Exact email-domain restriction implementation.
+4. OTP email configuration and actual test result.
+5. Security and RLS changes.
+6. Tests executed and their results.
+7. Any remaining configuration or deployment requirements.
+
+**Scope restriction:** Complete Task 3 only. Do not start Task 4.
