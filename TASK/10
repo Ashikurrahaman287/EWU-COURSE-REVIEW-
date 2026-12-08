@@ -1,0 +1,283 @@
+# TASK 10 — STUDENT DASHBOARD
+
+## Objective
+
+Build a complete student dashboard for CourseLens.
+
+Every authenticated student should have a personal account area to manage their profile, view verification status, track submitted reviews, and manage their review activity.
+
+Only verified EWU students can submit reviews.
+
+## 1. Inspect Before Coding
+
+Before making changes:
+
+- Inspect Tasks 1–9 and their completion reports.
+- Review authentication and student verification implementation.
+- Review the student profile schema.
+- Review review submission and moderation workflows.
+- Review rating aggregation functionality.
+- Review existing routes, components, and authorization policies.
+- Check Git status and preserve existing changes.
+
+Do not recreate existing functionality or duplicate database tables.
+
+If required dependencies are incomplete, report the blockers before proceeding.
+
+## 2. Dashboard Layout — `/dashboard`
+
+Create a responsive student dashboard with:
+
+### Navigation
+- Overview
+- My Reviews
+- Write a Review
+- My Profile
+- Account Settings
+- Sign Out
+
+Requirements:
+- Desktop sidebar or suitable navigation.
+- Mobile-friendly navigation.
+- Clear active states.
+- Consistent CourseLens design.
+
+## 3. Dashboard Overview
+
+Display:
+
+- Public username.
+- Account creation date.
+- Student verification status.
+- Total submitted reviews.
+- Published reviews.
+- Pending reviews.
+- Rejected reviews.
+- Withdrawn reviews.
+
+Only show information belonging to the authenticated student.
+
+Do not expose private account data through public APIs.
+
+### Verification Status
+
+Display one of:
+
+- Unverified
+- Pending
+- Verified
+- Rejected
+- Suspended
+
+Show appropriate guidance for each status.
+
+Only Verified students should see an enabled review submission action.
+
+For other statuses, explain why review submission is unavailable.
+
+Do not allow users to change their own verification status.
+
+## 4. My Reviews — `/dashboard/reviews`
+
+Create a page listing all reviews submitted by the logged-in student.
+
+Each review should display:
+
+- Course code.
+- Course title.
+- Faculty name.
+- Academic term.
+- Submission date.
+- Last updated date.
+- Moderation status.
+
+Provide filters:
+- All
+- Pending
+- Published
+- Rejected
+- Withdrawn
+
+Each review should have an appropriate action:
+
+- View review.
+- Edit eligible review.
+- Withdraw eligible review.
+
+Requirements:
+- Students can only access their own reviews.
+- Never display another student's private review records.
+- Editing a published review must return it to Pending moderation.
+- Preserve moderation history.
+- Prevent users from changing moderation status.
+
+Include proper loading, empty, and error states.
+
+## 5. Review Details
+
+Create a private review detail page.
+
+Display:
+- Selected course and faculty.
+- Academic term and section.
+- Six submitted category ratings.
+- Course experience answers.
+- Written feedback.
+- Submission date.
+- Moderation status.
+
+If rejected, display the moderator's approved explanation where available.
+
+Do not expose private moderator notes or internal moderation discussions.
+
+## 6. Profile Management — `/dashboard/profile`
+
+Allow students to manage:
+
+- Public username.
+- Optional profile description.
+- Profile image, if supported.
+
+Requirements:
+- Username must remain unique.
+- Validate username format.
+- Do not expose real name, student ID, or email publicly.
+- Do not let users change their verification status.
+- Do not allow students to modify private verification records.
+
+If a username changes, historical reviews should display the correct public identity according to the chosen profile-history policy. Document the behavior.
+
+## 7. Account Settings
+
+Create account settings for:
+
+- Change password.
+- Email/account information.
+- Sign out.
+- Account security information.
+
+Requirements:
+- Do not allow students to change their registered EWU email to an unauthorized domain.
+- Preserve the mandatory `@std.ewubd.edu` restriction.
+- Use secure Supabase Auth flows.
+- Require appropriate reauthentication for sensitive actions where supported.
+
+Do not build an account deletion workflow that physically removes historical reviews. If account deletion is supported, document its privacy and historical-data handling.
+
+## 8. Write a Review
+
+Create a clear dashboard entry point for submitting a review.
+
+Behavior:
+- Verified students can proceed to the review submission flow from Task 8.
+- Unverified students are directed to verification.
+- Pending students see their verification status.
+- Rejected and suspended students cannot submit reviews.
+
+Do not duplicate the review submission implementation.
+
+## 9. Privacy and Authorization
+
+Implement strict ownership checks.
+
+Requirements:
+- Students can only view and modify their own profile and eligible reviews.
+- Students cannot access another student's dashboard data.
+- Students cannot assign themselves Verified status.
+- Students cannot modify review moderation states.
+- Private verification information must remain restricted.
+- Enforce authorization on the server and through RLS.
+- Never trust frontend-only access restrictions.
+
+## 10. UI and Design
+
+Maintain the CourseLens visual identity:
+
+- Navy: #0A2342
+- Red: #B3262D
+- White: #FFFFFF
+- Background: #F5F6F8
+- Light grey: #E9EDF2
+
+Design requirements:
+- Minimal academic dashboard.
+- Clear status indicators.
+- Readable review lists.
+- Consistent cards and typography.
+- Responsive desktop and mobile layouts.
+- Accessible controls.
+- Subtle interactions.
+
+Avoid excessive gradients, unnecessary decorative elements, and distracting animation.
+
+## 11. Testing
+
+Test:
+
+### Dashboard access
+- Authenticated student can access their dashboard.
+- Unauthenticated visitor is redirected to login.
+- Student cannot access another student's data.
+- Suspended account restrictions work.
+
+### Verification
+- Unverified student sees correct status.
+- Pending student sees correct status.
+- Verified student can access review submission.
+- Rejected and suspended students cannot submit reviews.
+
+### Reviews
+- Correct review counts.
+- Correct status filters.
+- Review detail privacy.
+- Edit restrictions.
+- Withdrawal restrictions.
+- Published review editing returns to Pending.
+
+### Account
+- Username updates.
+- Duplicate username prevention.
+- Password changes.
+- Unauthorized email-domain changes are blocked.
+- Session and logout behavior.
+
+Also test RLS, mobile responsiveness, accessibility, and production build.
+
+## 12. Documentation
+
+Create:
+- STUDENT_DASHBOARD.md
+- STUDENT_ACCOUNT_MANAGEMENT.md
+
+Update:
+- PROJECT_OVERVIEW.md
+- ARCHITECTURE.md
+- SECURITY.md
+
+Document dashboard routes, ownership rules, profile visibility, review management, and account security.
+
+## 13. Development Rules
+
+- Complete Task 10 only.
+- Reuse existing authentication and review submission components.
+- Do not rebuild the homepage or academic directories.
+- Do not implement the complete admin dashboard.
+- Do not weaken student verification.
+- Do not change the `@std.ewubd.edu` email restriction.
+- Do not deploy to production.
+- Do not perform destructive database operations.
+- Preserve all existing user changes.
+
+## Completion Report
+
+Provide:
+1. Files created or modified.
+2. Dashboard pages completed.
+3. Review management functionality.
+4. Profile management functionality.
+5. Account settings functionality.
+6. Authorization and RLS changes.
+7. Tests executed and results.
+8. Remaining issues or dependencies.
+
+**Scope restriction:** Complete Task 10 only. Do not start Task 11.
