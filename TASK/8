@@ -1,0 +1,366 @@
+# TASK 08 — REVIEW SUBMISSION SYSTEM
+
+## Objective
+
+Build a secure, structured review submission system for CourseLens.
+
+Only verified EWU students may submit reviews. Their public identity must remain pseudonymous, while their verified account identity is kept private.
+
+Every review must relate to a specific course offering, connecting the student, course, faculty member, section, and academic term.
+
+## 1. Inspect Before Coding
+
+Before making changes:
+
+- Inspect Tasks 1–7 and their completion reports.
+- Review the existing database schema and migrations.
+- Review authentication and the mandatory `@std.ewubd.edu` email restriction.
+- Review student verification and admin authorization.
+- Review course, faculty, academic term, and course offering relationships.
+- Review RLS policies and existing APIs.
+- Check Git status and preserve all existing work.
+
+Do not recreate existing tables or duplicate functionality.
+
+If required dependencies are incomplete, report the blockers before proceeding.
+
+## 2. Review Eligibility
+
+Only students with `Verified` status may submit reviews.
+
+Requirements:
+- User must be authenticated.
+- User must have verified their EWU student email.
+- User's student verification status must be Verified.
+- User must not be suspended.
+- The selected course offering must exist and be active or otherwise eligible under the review policy.
+
+Enforce eligibility on the server and database.
+
+Never trust frontend checks alone.
+
+Unverified, Pending, Rejected, and Suspended accounts must not be able to submit reviews.
+
+## 3. Review Submission Flow
+
+Create a guided review submission experience.
+
+### Step 1 — Select Department
+
+Allow the student to select an active EWU department.
+
+### Step 2 — Select Course
+
+Display courses belonging to the selected department.
+
+Allow search by course code and title.
+
+### Step 3 — Select Faculty and Offering
+
+Display valid course offerings associated with the selected course.
+
+The student must select the actual faculty/course offering they want to review.
+
+Display:
+- Course code.
+- Course title.
+- Faculty name.
+- Academic term.
+- Section, if available.
+
+Never allow users to submit a review against an unrelated faculty member or course.
+
+### Step 4 — Rate Teaching Experience
+
+Collect six ratings from 1 to 5:
+
+| Category | Weight |
+|---|---:|
+| Teaching effectiveness | 25% |
+| Subject knowledge | 20% |
+| Explanation and communication | 15% |
+| Class engagement | 10% |
+| Assessment fairness | 15% |
+| Grading transparency | 15% |
+
+Use clear labels for the scale:
+
+1 — Poor  
+2 — Below Average  
+3 — Average  
+4 — Good  
+5 — Excellent
+
+Require all six category ratings.
+
+Do not allow users to submit a manually calculated overall score.
+
+### Step 5 — Course Experience
+
+Collect structured information:
+
+- Course difficulty: Very Easy, Easy, Moderate, Difficult, Very Difficult.
+- Workload: Very Light, Light, Moderate, Heavy, Very Heavy.
+- Attendance expectations: Low, Moderate, High, Strict, Not Sure.
+- Exam preparation requirements: Very Low, Low, Moderate, High, Very High.
+- Would you recommend this course? Yes / No.
+
+Allow "Not Sure" where appropriate.
+
+### Step 6 — Written Feedback
+
+Provide two separate text fields:
+
+**What did you appreciate about the teaching experience?**
+
+**What could be improved?**
+
+Requirements:
+- Set reasonable minimum and maximum character limits.
+- Do not require students to reveal their identity.
+- Prevent personal attacks, threats, harassment, discrimination, and personal information.
+- Display clear writing guidelines.
+- Do not allow HTML or script injection.
+
+### Step 7 — Review Confirmation
+
+Before submission, show a complete preview containing:
+- Selected course.
+- Faculty member.
+- Academic term and section.
+- All ratings.
+- Course experience answers.
+- Written feedback.
+- Public username.
+
+Require the student to confirm that the review reflects their genuine experience.
+
+Provide a final Submit Review action.
+
+## 4. Duplicate Prevention
+
+Enforce:
+
+**One student can submit only one review per course offering.**
+
+Requirements:
+- Enforce uniqueness using a database constraint.
+- Do not rely on frontend validation.
+- Handle simultaneous submission attempts safely.
+- Return a clear message if a review already exists.
+
+Do not allow users to bypass duplicate prevention by changing their username or refreshing the page.
+
+## 5. Review Status and Moderation
+
+Each review must support these statuses:
+
+- Pending
+- Published
+- Rejected
+- Withdrawn
+
+New reviews must enter Pending status.
+
+They must not appear publicly until approved by an authorized moderator.
+
+Students should be able to see their own review status in their dashboard.
+
+Do not automatically publish reviews.
+
+Do not allow students to approve their own reviews.
+
+## 6. Editing and Withdrawal
+
+Allow students to:
+- View their submitted reviews.
+- Edit their own eligible reviews.
+- Withdraw their own reviews.
+
+Requirements:
+- Editing a published review must return it to Pending moderation.
+- Preserve the original review and moderation history.
+- Record timestamps for creation and modification.
+- Prevent students from editing another student's review.
+- Do not physically delete historical review records.
+
+Define and document any edit restrictions.
+
+## 7. Public Identity and Privacy
+
+Public review display must include:
+- Public username.
+- Course information.
+- Faculty information.
+- Academic term where appropriate.
+- Published ratings.
+- Approved written feedback.
+
+Never expose:
+- Real name.
+- Student ID.
+- Student email.
+- Verification evidence.
+- Private account identifiers.
+
+Keep the relationship between a review and its verified student account private.
+
+Do not claim absolute anonymity. Explain that accounts are privately verified while public reviews use pseudonymous usernames.
+
+## 8. Review Guidelines and Consent
+
+Before submission, display concise community guidelines.
+
+Students must confirm:
+- The review reflects their genuine academic experience.
+- They are not submitting someone else's experience.
+- They will not include private personal information.
+- Their feedback is respectful and course-related.
+- They understand that reviews are subject to moderation.
+
+Do not prevent legitimate criticism of faculty members.
+
+Do not create a system that allows faculty to suppress negative feedback simply because it is unfavorable.
+
+## 9. Reporting and Abuse Prevention
+
+Prepare functionality for:
+- Reporting inappropriate published reviews.
+- Rate limiting review submissions and edits.
+- Detecting repeated spam submissions.
+- Preventing automated abuse.
+- Recording relevant security events.
+
+Reports must be handled through the moderation system.
+
+Do not expose the identity of the reporting student publicly.
+
+## 10. UI and Design
+
+Maintain the existing CourseLens design system:
+
+- Navy: #0A2342
+- Red: #B3262D
+- White: #FFFFFF
+- Background: #F5F6F8
+- Light grey: #E9EDF2
+
+Build:
+- Review submission page.
+- Step-by-step review form.
+- Rating selection components.
+- Course experience selection components.
+- Written feedback editor.
+- Review preview.
+- Submission success screen.
+- Duplicate-review error state.
+- Pending moderation status screen.
+
+Requirements:
+- Responsive on desktop and mobile.
+- Clear progress indicator.
+- Accessible rating controls.
+- Save progress safely where appropriate.
+- Warn users before losing unsaved changes.
+- Prevent accidental double submission.
+- Clear validation messages.
+
+Do not use distracting animations or unnecessary visual elements.
+
+## 11. Database and API Security
+
+Reuse the existing review schema where possible.
+
+Implement:
+- Secure server-side submission endpoint.
+- Database-enforced duplicate prevention.
+- RLS policies.
+- Ownership checks.
+- Verified-student authorization.
+- Input validation.
+- Safe text handling.
+- Rate limiting.
+- Audit logging.
+
+Important:
+- Only published reviews can be read publicly.
+- Students can read their own pending, rejected, and withdrawn reviews.
+- Students cannot modify moderation status.
+- Students cannot modify calculated aggregate ratings.
+- Only authorized moderators can change review status.
+- Never expose service-role credentials in browser code.
+
+## 12. Testing
+
+Test:
+
+### Eligibility
+- Verified EWU student can submit.
+- Unverified student is blocked.
+- Pending student is blocked.
+- Rejected student is blocked.
+- Suspended student is blocked.
+- Unauthenticated visitor is blocked.
+
+### Review integrity
+- Correct course offering selection.
+- Correct faculty relationship.
+- Correct academic term relationship.
+- Required rating validation.
+- Text length validation.
+- Duplicate submission prevention.
+- Simultaneous duplicate submission prevention.
+
+### Privacy
+- Public cannot access private student identity.
+- Public cannot see pending reviews.
+- Students cannot access another student's private reviews.
+- Students cannot change moderation status.
+
+### Editing and withdrawal
+- Owner can edit eligible review.
+- Owner can withdraw their review.
+- Editing a published review returns it to Pending.
+- Original moderation history remains preserved.
+
+Also test mobile responsiveness, accessibility, RLS, and production build.
+
+## 13. Documentation
+
+Create:
+- REVIEW_SUBMISSION_SYSTEM.md
+- REVIEW_GUIDELINES.md
+
+Update:
+- PROJECT_OVERVIEW.md
+- ARCHITECTURE.md
+- SECURITY.md
+
+Document eligibility rules, review workflow, duplicate prevention, privacy, moderation states, editing rules, and database constraints.
+
+## 14. Development Rules
+
+- Complete Task 8 only.
+- Do not start the rating aggregation engine.
+- Do not build the complete admin moderation dashboard.
+- Do not fabricate reviews.
+- Do not weaken student verification.
+- Do not change the `@std.ewubd.edu` email restriction.
+- Do not deploy to production.
+- Do not perform destructive database operations.
+- Preserve all existing user changes.
+
+## Completion Report
+
+Provide:
+1. Files created or modified.
+2. Review submission workflow completed.
+3. Rating and course experience fields implemented.
+4. Eligibility and duplicate prevention implementation.
+5. Database migrations and API changes.
+6. RLS and security changes.
+7. Editing and withdrawal functionality.
+8. Tests executed and results.
+9. Remaining dependencies or configuration.
+
+**Scope restriction:** Complete Task 8 only. Do not start Task 9.
