@@ -1,0 +1,405 @@
+# TASK 12 — TESTING, SECURITY AUDIT & PRODUCTION LAUNCH
+
+## Objective
+
+Perform a complete quality assurance, security, performance, and production-readiness audit of CourseLens.
+
+The goal is to deliver a stable, secure, responsive, production-ready platform for East West University students.
+
+Do not assume previous tasks were implemented correctly. Verify everything against the actual codebase, database, and deployment configuration.
+
+## 1. Inspect the Entire Project
+
+Before making changes:
+
+- Inspect all completed work from Tasks 1–11.
+- Review the project structure and documentation.
+- Review all database migrations.
+- Review Supabase configuration and RLS policies.
+- Review authentication and student verification.
+- Review academic directories and search.
+- Review review submission and moderation.
+- Review rating aggregation.
+- Review student dashboard.
+- Review admin dashboard and permissions.
+- Review environment variables.
+- Review Git status and deployment configuration.
+
+Create a checklist of all expected features and their actual implementation status.
+
+Classify each feature as:
+- Complete
+- Partially complete
+- Not implemented
+- Broken
+- Requires external configuration
+
+Do not claim a feature is complete without evidence.
+
+## 2. End-to-End Functional Testing
+
+Test the entire student journey.
+
+### Student Registration
+- Student registers using an allowed EWU student email.
+- Example valid email: `2020-2-10-100@std.ewubd.edu`.
+- All other email domains are rejected.
+- Email verification code is delivered.
+- Correct code is accepted.
+- Expired or incorrect codes are rejected.
+
+### Student Verification
+- Student completes the verification process.
+- Pending verification is displayed correctly.
+- Admin can approve or reject verification.
+- Only verified students gain review submission permission.
+
+### Academic Discovery
+- Homepage loads correctly.
+- Faculty search works.
+- Course search works.
+- Department search works.
+- Faculty profiles display correct information.
+- Course details display correct information.
+- Course comparison works.
+
+### Review Submission
+- Verified student can submit a review.
+- Unverified student cannot submit a review.
+- Correct course offering and faculty relationships are enforced.
+- Duplicate reviews are prevented.
+- New reviews enter Pending moderation.
+
+### Review Moderation
+- Admin can publish or reject reviews.
+- Rejection reasons are recorded.
+- Published reviews become publicly visible.
+- Pending and rejected reviews remain private.
+- Editing a published review returns it to Pending.
+
+### Rating Engine
+- Only published reviews contribute to ratings.
+- Weighted calculation is correct.
+- Course, faculty, and offering aggregates are accurate.
+- Sample-size labels are correct.
+- Rating updates happen after moderation changes.
+
+### Student Dashboard
+- Students can view their own reviews.
+- Status filters work.
+- Profile management works.
+- Students cannot access other students' private information.
+
+### Admin Dashboard
+- Only authorized administrators can access admin features.
+- Role permissions work.
+- Student verification management works.
+- Review moderation works.
+- Reports and appeals work.
+- Audit logs are recorded.
+
+## 3. Security Audit
+
+Perform a complete security review.
+
+### Authentication
+- Enforce the exact `@std.ewubd.edu` student email domain.
+- Validate email restrictions on the server.
+- Prevent authentication bypasses.
+- Verify OTP expiration and resend limits.
+- Review password reset and session management.
+
+### Authorization
+- Verify all protected routes.
+- Verify all server-side permission checks.
+- Review administrator role assignments.
+- Prevent students from granting themselves verified status.
+- Prevent privilege escalation.
+
+### Supabase and PostgreSQL
+- Audit all RLS policies.
+- Test access as anonymous, unverified, verified, moderator, administrator, and super administrator.
+- Review database functions and triggers.
+- Check foreign-key constraints.
+- Check unique constraints.
+- Ensure private student data cannot be queried publicly.
+
+### Secrets and Environment
+- Ensure the Supabase service-role key never appears in client-side bundles.
+- Ensure secrets are not committed to Git.
+- Check `.env` files and environment templates.
+- Remove debug credentials and temporary test secrets.
+- Verify production environment variables are documented.
+
+### Application Security
+- Validate user input.
+- Prevent SQL injection.
+- Prevent cross-site scripting.
+- Review CSRF protections where applicable.
+- Review rate limiting.
+- Protect file uploads.
+- Check authorization on every sensitive API endpoint.
+- Avoid leaking internal errors or private data.
+
+Do not run destructive security tests against production.
+
+## 4. Privacy and Platform Integrity
+
+Verify that:
+- Public reviews show usernames, not real identities.
+- Student emails are never publicly exposed.
+- Student verification evidence is private.
+- Moderation notes are restricted.
+- Reporters' identities are not publicly exposed.
+- Review history and moderation actions are auditable.
+- No fabricated reviews, ratings, faculty profiles, or platform statistics exist.
+- Legitimate criticism is not automatically suppressed.
+
+Review privacy policy and terms for consistency with actual implementation.
+
+## 5. UI and Responsive Quality Assurance
+
+Test all public and private pages on:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+
+Check:
+- Navigation.
+- Search interfaces.
+- Forms.
+- Rating controls.
+- Tables.
+- Faculty profiles.
+- Course details.
+- Comparison layouts.
+- Student dashboard.
+- Admin dashboard.
+- Empty states.
+- Loading states.
+- Error states.
+
+Fix:
+- Broken layouts.
+- Overflow.
+- Misaligned elements.
+- Inconsistent typography.
+- Poor contrast.
+- Inaccessible controls.
+- Broken links.
+- Missing page titles.
+- Console errors.
+
+Maintain the CourseLens design system:
+
+- Navy: #0A2342
+- Red: #B3262D
+- White: #FFFFFF
+- Background: #F5F6F8
+- Light grey: #E9EDF2
+
+Keep the design minimal, professional, and consistent.
+
+## 6. Performance Audit
+
+Review:
+- Homepage loading performance.
+- Search response times.
+- Database query efficiency.
+- Image optimization.
+- Unnecessary client-side JavaScript.
+- Bundle size.
+- API response times.
+- Pagination and data loading.
+- Database indexes.
+
+Use caching only where it cannot expose private or stale information.
+
+Avoid caching sensitive student data or moderation records publicly.
+
+Fix significant performance bottlenecks without unnecessary architectural changes.
+
+## 7. Automated Testing
+
+Create or complete an appropriate test suite.
+
+Include:
+
+- Unit tests for rating calculations.
+- Unit tests for validation.
+- Integration tests for authentication.
+- Integration tests for student verification.
+- Integration tests for review submission.
+- Integration tests for moderation.
+- Integration tests for rating aggregation.
+- Authorization and RLS tests.
+- End-to-end student journey tests.
+- End-to-end administrator workflow tests.
+
+Use isolated test data and environments.
+
+Never insert fabricated test reviews into production.
+
+Run:
+- TypeScript checks.
+- ESLint.
+- Unit tests.
+- Integration tests.
+- End-to-end tests where configured.
+- Production build.
+
+Document any tests that could not be executed and why.
+
+## 8. Database and Migration Audit
+
+Verify:
+- All migrations are version-controlled.
+- Migration order is correct.
+- No duplicate migrations exist.
+- Foreign keys are valid.
+- Required indexes exist.
+- RLS is enabled where required.
+- Database constraints work.
+- Seed data contains no fabricated academic records.
+- Historical reviews are preserved.
+
+Prepare a safe production migration plan.
+
+Do not reset or wipe the production database.
+
+Do not run destructive migrations without explicit approval.
+
+## 9. Production Configuration
+
+Prepare deployment for:
+
+### Frontend and Application
+- Vercel deployment.
+- Correct production build settings.
+- Correct environment variables.
+- Production domain configuration.
+- HTTPS.
+- Error handling.
+- Appropriate security headers.
+
+### Supabase
+- Production database configuration.
+- Authentication settings.
+- Email OTP configuration.
+- Redirect URLs.
+- RLS policies.
+- Database migrations.
+- Backup and recovery considerations.
+
+### Email
+Verify that student OTP emails:
+- Are sent successfully.
+- Display the correct CourseLens branding.
+- Contain a working verification code.
+- Have appropriate expiration and resend behavior.
+
+Do not claim email delivery works unless it has been tested with the actual configured provider.
+
+## 10. Production Launch Checklist
+
+Prepare a checklist covering:
+
+- Domain connected.
+- Vercel project configured.
+- Supabase production project configured.
+- Production environment variables added.
+- Database migrations reviewed and applied safely.
+- Email provider configured.
+- OTP delivery tested.
+- Admin account securely configured.
+- RLS policies tested.
+- Student registration tested.
+- Review submission tested.
+- Moderation tested.
+- Rating aggregation verified.
+- Privacy policy published.
+- Terms of service published.
+- Community guidelines published.
+- Contact information configured.
+- Backup strategy reviewed.
+- Error monitoring configured.
+
+Clearly separate completed tasks from tasks requiring manual action.
+
+## 11. Deployment Rules
+
+Important:
+
+**Do not deploy to production automatically.**
+
+First:
+1. Complete the audit.
+2. Fix verified issues.
+3. Run all available tests.
+4. Prepare the production configuration.
+5. Generate a production-readiness report.
+6. Present remaining risks and required manual actions.
+
+Wait for explicit approval before:
+- Applying production database migrations.
+- Changing production environment variables.
+- Deploying the production application.
+- Changing DNS.
+- Sending real emails to users.
+
+Do not invent credentials or access.
+
+## 12. Documentation
+
+Create:
+- TESTING_REPORT.md
+- SECURITY_AUDIT.md
+- PRODUCTION_DEPLOYMENT.md
+- PRODUCTION_READINESS_CHECKLIST.md
+- KNOWN_ISSUES.md
+
+Update:
+- PROJECT_OVERVIEW.md
+- ARCHITECTURE.md
+- SECURITY.md
+- DEVELOPMENT_ROADMAP.md
+
+Documentation must reflect actual implementation, not planned functionality.
+
+## 13. Final Completion Report
+
+Provide a comprehensive report containing:
+
+1. Overall project status.
+2. Features successfully implemented.
+3. Features partially implemented.
+4. Missing or broken features.
+5. Functional test results.
+6. Security audit findings.
+7. RLS verification results.
+8. Performance findings.
+9. Build and deployment readiness.
+10. Production configuration requirements.
+11. Remaining risks.
+12. Manual actions required before launch.
+
+Use clear PASS, FAIL, BLOCKED, and NOT TESTED statuses.
+
+Do not claim the platform is production-ready if critical issues remain.
+
+## 14. Final Development Rules
+
+- Complete Task 12 only.
+- Do not redesign the entire application.
+- Do not introduce unnecessary features.
+- Preserve all existing user changes.
+- Do not fabricate test results.
+- Do not invent academic data.
+- Do not change the `@std.ewubd.edu` email restriction.
+- Do not weaken security for convenience.
+- Do not deploy or modify production without explicit approval.
+- Do not perform destructive database operations.
+
+**Scope restriction:** Complete Task 12 only. The deliverable is a verified production-readiness report, not an automatic production launch.
