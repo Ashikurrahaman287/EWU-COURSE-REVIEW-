@@ -1,0 +1,324 @@
+# TASK 07 — COURSE DIRECTORY & COMPARISON
+
+## Objective
+
+Build a complete course discovery and comparison system for CourseLens.
+
+Students should be able to search EWU courses, understand course details, explore which faculty members teach them, and compare available student feedback across course offerings.
+
+Initial launch scope: East West University (EWU).
+
+## 1. Inspect Before Coding
+
+Before making changes:
+
+- Inspect Tasks 1–6 and their completion reports.
+- Review the existing courses, departments, faculty, academic terms, and course offerings schema.
+- Review existing search APIs and reusable components.
+- Review RLS policies and public data access.
+- Check Git status and preserve existing changes.
+
+Do not recreate existing tables or duplicate functionality.
+
+If required dependencies are incomplete, report the blockers before proceeding.
+
+## 2. Course Directory — `/courses`
+
+Build a public course directory.
+
+### Search
+
+Support searching by:
+- Course code.
+- Course title.
+- Department.
+
+Example search inputs:
+- CSE103
+- Introduction to Programming
+- Computer Science
+
+### Filters
+
+Implement:
+- Department.
+- Credit hours, if available.
+- Course status.
+- Faculty member, where appropriate.
+
+### Sorting
+
+Support:
+- Course code (A–Z).
+- Course title (A–Z).
+
+### Course Cards
+
+Each card should display:
+- Course code.
+- Course title.
+- Department.
+- Credit hours, if available.
+- Number of associated faculty members, when accurate.
+- Link to course details.
+
+Do not show invented review counts or ratings.
+
+Include pagination or incremental loading, loading states, empty states, and error handling.
+
+## 3. Individual Course Page — `/courses/[slug]`
+
+Create a dedicated page for each course.
+
+### A. Course Information
+
+Display:
+- Course code.
+- Course title.
+- Department.
+- Credit hours.
+- Course description, if available.
+- University.
+
+Only display verified information.
+
+### B. Faculty Who Teach This Course
+
+Use actual course-offering records.
+
+Display:
+- Faculty name.
+- Designation, if available.
+- Department.
+- Link to faculty profile.
+
+Where historical course offerings exist, show the relevant academic term.
+
+Do not assume a faculty member currently teaches a course simply because they taught it in the past.
+
+### C. Course Offerings and Sections
+
+Display available offerings with:
+- Academic term.
+- Section.
+- Faculty member.
+- Offering status.
+
+Separate current and historical offerings where the data supports that distinction.
+
+Do not invent active semester information.
+
+### D. Student Feedback Summary
+
+Prepare a section showing published reviews associated with this course.
+
+Display:
+- Overall course-related rating.
+- Rating category breakdown.
+- Number of published reviews.
+- Relevant academic terms.
+- Faculty context.
+
+Use the existing rating methodology:
+
+- Teaching effectiveness — 25%
+- Subject knowledge — 20%
+- Explanation and communication — 15%
+- Class engagement — 10%
+- Assessment fairness — 15%
+- Grading transparency — 15%
+
+Important:
+- Calculate ratings from eligible published reviews only.
+- Never manually enter or edit aggregate scores.
+- Separate feedback by faculty and course offering where necessary.
+- Show insufficient-sample warnings.
+- If the review engine is not implemented yet, show an honest empty state.
+
+Do not generate fake ratings or sample reviews.
+
+## 4. Course Comparison
+
+Build a course comparison feature.
+
+Students should be able to select up to three courses and compare their available academic information.
+
+Comparison fields:
+- Course code.
+- Course title.
+- Department.
+- Credit hours.
+- Available faculty members.
+- Available published review count.
+- Overall rating, when sufficient data exists.
+- Rating category breakdown, when available.
+
+Requirements:
+- Only compare information that actually exists.
+- Clearly label missing information.
+- Show review sample sizes.
+- Do not imply that a course is easier or better based on insufficient data.
+- Do not create unsupported difficulty rankings.
+
+Allow users to remove courses from the comparison.
+
+Make the comparison interface usable on mobile and desktop.
+
+## 5. Course Difficulty and Workload
+
+Prepare the course page to support student-reported information such as:
+
+- Perceived difficulty.
+- Workload.
+- Exam preparation requirements.
+- Attendance expectations.
+
+These fields must come from actual published student reviews.
+
+Do not create independent or fabricated difficulty scores.
+
+If the review engine is not ready, prepare only the UI structure and document the dependency.
+
+## 6. Course URLs
+
+Use readable and stable URLs.
+
+Example:
+
+`/courses/cse103-introduction-to-programming`
+
+Requirements:
+- Generate unique slugs.
+- Prevent collisions.
+- Do not use course titles alone as database identifiers.
+- Preserve URLs when course titles change, where practical.
+- Return proper not-found pages for unavailable or inactive courses.
+
+## 7. Search and Performance
+
+Implement:
+- Case-insensitive search.
+- Debounced search input.
+- Server-side filtering.
+- Pagination.
+- Efficient queries.
+- Appropriate indexes only where necessary.
+- Safe input validation.
+
+Reuse Task 5's search architecture wherever possible.
+
+Avoid loading the entire course catalogue into the browser.
+
+## 8. Database and Security
+
+Reuse the existing academic database.
+
+Implement or extend secure data access for:
+- Course directory.
+- Course details.
+- Faculty associated with courses.
+- Course offerings.
+- Published course reviews.
+- Aggregate rating summaries, when supported.
+
+Requirements:
+- Public users can read active academic records.
+- Only authorized administrators can modify academic records.
+- RLS must remain enabled.
+- Never expose private student information.
+- Do not expose unpublished or rejected reviews.
+- Do not expose verification evidence or student email addresses.
+
+Avoid unnecessary database migrations.
+
+## 9. Design Requirements
+
+Maintain the CourseLens design system:
+
+- Navy: #0A2342
+- Red: #B3262D
+- White: #FFFFFF
+- Background: #F5F6F8
+- Light grey: #E9EDF2
+
+Design direction:
+- Minimal academic editorial aesthetic.
+- Clean course cards.
+- Strong typography.
+- Easy-to-read comparison tables.
+- Clear rating visualizations.
+- Subtle interactions.
+- Responsive mobile layout.
+
+Avoid excessive gradients, unnecessary decorative elements, and distracting animations.
+
+## 10. Testing
+
+Test:
+- Course directory.
+- Course code search.
+- Course title search.
+- Department filtering.
+- Sorting.
+- Pagination.
+- Course detail pages.
+- Faculty-course relationships.
+- Historical offerings.
+- Comparison of two or three courses.
+- Missing rating data.
+- Insufficient review samples.
+- Inactive course handling.
+- Public access permissions.
+- Unauthorized modification attempts.
+- RLS policies.
+- Mobile responsiveness.
+- Production build.
+
+Use real academic data only.
+
+## 11. Documentation
+
+Update:
+- PROJECT_OVERVIEW.md
+- ARCHITECTURE.md
+- DESIGN_SYSTEM.md
+- DEVELOPMENT_ROADMAP.md
+
+Create:
+- COURSE_DIRECTORY_AND_COMPARISON.md
+
+Document:
+- Routes.
+- Search functionality.
+- Course comparison rules.
+- Course-offering relationships.
+- Rating-summary dependencies.
+- Privacy and access rules.
+
+## 12. Development Rules
+
+- Complete Task 7 only.
+- Reuse existing components and APIs.
+- Do not rebuild the homepage or faculty directory.
+- Do not implement review submission.
+- Do not invent academic data or ratings.
+- Do not change the `@std.ewubd.edu` student email restriction.
+- Do not deploy to production.
+- Do not perform destructive database operations.
+- Preserve all existing user changes.
+
+## Completion Report
+
+Provide:
+1. Files created or modified.
+2. Course directory functionality.
+3. Course detail page functionality.
+4. Course comparison functionality.
+5. Search and filtering implementation.
+6. Rating integration status.
+7. Database and API changes.
+8. Security and RLS changes.
+9. Tests executed and results.
+10. Remaining issues or dependencies.
+
+**Scope restriction:** Complete Task 7 only. Do not start Task 8.
