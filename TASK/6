@@ -1,0 +1,266 @@
+# TASK 06 — FACULTY DIRECTORY & PROFILES
+
+## Objective
+
+Build a complete faculty directory and individual faculty profile system for CourseLens.
+
+Students should be able to discover EWU faculty members, explore their academic information, see which courses they teach, and eventually understand their teaching experiences through student reviews.
+
+Initial scope: East West University (EWU).
+
+## 1. Inspect Before Coding
+
+Before making changes:
+
+- Inspect Tasks 1–5 and their completion reports.
+- Review the existing faculty, department, course, and course-offering database schema.
+- Review RLS policies and public API routes.
+- Inspect existing homepage, Discover page, navigation, and design components.
+- Check Git status and preserve all existing work.
+
+If required dependencies are incomplete, report the blockers. Do not recreate existing functionality or duplicate database tables.
+
+## 2. Faculty Directory — `/faculty`
+
+Build a public faculty directory.
+
+### Directory features
+
+- Display active faculty members.
+- Search by faculty name.
+- Filter by department.
+- Filter by designation, if available.
+- Sort alphabetically.
+- Pagination or incremental loading.
+- Responsive layout.
+
+### Faculty cards
+
+Each card should display:
+
+- Faculty name.
+- Designation, if available.
+- Department.
+- Profile image, if available and authorized.
+- Number of courses associated with the faculty member, when accurate.
+- Link to view full profile.
+
+Do not show fabricated ratings or review counts.
+
+If faculty records are unavailable, show a professional empty state.
+
+## 3. Individual Faculty Profile — `/faculty/[slug]`
+
+Create a dedicated profile page for each faculty member.
+
+### A. Profile Header
+
+Display:
+
+- Faculty name.
+- Designation.
+- Department.
+- Profile image, if available.
+- Short academic description, if available.
+
+Keep the layout clean and academic.
+
+Do not display private contact information or unauthorized personal details.
+
+### B. Faculty Overview
+
+Display available academic information:
+
+- Department.
+- Designation.
+- Academic qualifications, if verified and publicly approved.
+- Courses taught.
+- Academic description.
+
+Hide fields that do not have verified data.
+
+### C. Courses Taught
+
+Display courses associated with the faculty member through actual course offerings.
+
+Each course item should include:
+
+- Course code.
+- Course title.
+- Department.
+- Credit hours, if available.
+- Academic terms in which the faculty member taught the course, where appropriate.
+
+Allow students to navigate to the corresponding course detail page.
+
+Do not invent course history.
+
+### D. Student Review Summary
+
+Prepare a section for faculty teaching feedback.
+
+Display only published reviews and approved aggregate ratings.
+
+Use the existing rating methodology from the project specification:
+
+- Teaching effectiveness — 25%
+- Subject knowledge — 20%
+- Explanation and communication — 15%
+- Class engagement — 10%
+- Assessment fairness — 15%
+- Grading transparency — 15%
+
+Important:
+- Aggregate scores must be calculated from eligible published reviews.
+- Do not manually enter or edit ratings.
+- Display review counts and relevant course/semester context.
+- Clearly indicate insufficient sample sizes.
+- Do not combine unrelated course offerings in a misleading way.
+
+If the review engine is not yet implemented, build the section structure with an appropriate empty state. Do not create fake ratings or sample reviews.
+
+## 4. Faculty Search and Filtering
+
+Improve the faculty search experience.
+
+Support:
+- Faculty name search.
+- Department filtering.
+- Designation filtering when data exists.
+- Alphabetical sorting.
+- Pagination.
+
+Requirements:
+- Case-insensitive search.
+- Debounced search input.
+- Efficient database queries.
+- Server-side filtering where appropriate.
+- Loading, empty, and error states.
+
+Reuse the search infrastructure from Task 5 wherever possible.
+
+## 5. Faculty Profile URLs
+
+Implement readable and stable URLs.
+
+Example:
+
+`/faculty/faculty-name`
+
+Requirements:
+- Generate unique slugs.
+- Handle duplicate faculty names.
+- Do not rely on names alone as database identifiers.
+- Preserve profile URLs if a faculty member's display name changes, where practical.
+- Return a proper not-found page for unavailable or inactive profiles.
+
+## 6. Database and API
+
+Reuse existing academic tables and relationships.
+
+Implement or extend secure data access for:
+
+- Faculty directory.
+- Faculty details.
+- Faculty department.
+- Faculty course offerings.
+- Faculty review summaries, if supported by the existing review engine.
+
+Requirements:
+- Public users can read approved active faculty information.
+- Only authorized administrators can modify faculty records.
+- Maintain RLS and server-side authorization.
+- Avoid exposing private student or verification information.
+- Avoid unnecessary database migrations.
+
+## 7. Design Requirements
+
+Maintain the existing CourseLens design system:
+
+- Navy: #0A2342
+- Red: #B3262D
+- White: #FFFFFF
+- Background: #F5F6F8
+- Light grey: #E9EDF2
+
+Design direction:
+- Minimal academic editorial style.
+- Clear typography and hierarchy.
+- Consistent spacing.
+- Professional faculty cards.
+- Clean profile layouts.
+- Subtle hover effects and restrained animation.
+- Fully responsive desktop and mobile experiences.
+
+Avoid excessive gradients, decorative effects, and unnecessary UI elements.
+
+## 8. Privacy and Content Accuracy
+
+- Only use faculty information from verified sources or administrator-provided records.
+- Do not fabricate faculty profiles, qualifications, photographs, or course history.
+- Do not publish private phone numbers, personal email addresses, or sensitive information.
+- Do not imply EWU officially operates or endorses CourseLens.
+- Keep student review identities pseudonymous.
+
+## 9. Testing
+
+Test:
+
+- Faculty directory rendering.
+- Faculty name search.
+- Department filtering.
+- Sorting.
+- Pagination.
+- Faculty profile routing.
+- Duplicate slug handling.
+- Course offerings displayed correctly.
+- Inactive faculty handling.
+- Missing profile information.
+- Empty states.
+- Public access permissions.
+- Unauthorized modification attempts.
+- RLS policies.
+- Mobile responsiveness.
+- Production build.
+
+Use actual database records only.
+
+## 10. Documentation
+
+Update:
+- PROJECT_OVERVIEW.md
+- ARCHITECTURE.md
+- DESIGN_SYSTEM.md
+
+Create:
+- FACULTY_DIRECTORY_AND_PROFILES.md
+
+Document routes, queries, filtering, profile fields, privacy rules, and rating-summary dependencies.
+
+## 11. Development Rules
+
+- Complete Task 6 only.
+- Reuse existing components and APIs.
+- Do not rebuild the homepage or Discover page.
+- Do not build the course directory in this task.
+- Do not implement review submission.
+- Do not invent EWU academic records.
+- Do not modify the student email restriction from Task 3.
+- Do not deploy to production.
+- Do not perform destructive database operations.
+- Preserve all existing user changes.
+
+## Completion Report
+
+Provide:
+1. Files created or modified.
+2. Faculty directory features completed.
+3. Faculty profile features completed.
+4. Search and filtering functionality.
+5. Database queries and APIs used.
+6. Rating-summary integration status.
+7. Security and RLS changes.
+8. Tests executed and results.
+9. Remaining issues or dependencies.
+
+**Scope restriction:** Complete Task 6 only. Do not start Task 7.
