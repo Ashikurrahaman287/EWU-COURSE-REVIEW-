@@ -1,0 +1,386 @@
+# TASK 11 — ADMIN DASHBOARD & MODERATION
+
+## Objective
+
+Build a secure administrative dashboard for CourseLens.
+
+Administrators must be able to manage student verification, moderate submitted reviews, handle reports, manage academic records, and monitor platform activity.
+
+The admin system must prioritize security, accountability, and fair moderation.
+
+## 1. Inspect Before Coding
+
+Before making changes:
+
+- Inspect Tasks 1–10 and their completion reports.
+- Review database schema, migrations, and RLS policies.
+- Review authentication and student verification.
+- Review review submission and moderation workflows.
+- Review rating aggregation.
+- Review academic data management.
+- Review existing dashboard components and APIs.
+- Check Git status and preserve all existing work.
+
+Do not recreate existing tables or duplicate functionality.
+
+If required dependencies are incomplete, report blockers before proceeding.
+
+## 2. Admin Authentication and Access
+
+Create a protected admin area:
+
+`/admin`
+
+Requirements:
+- Only authorized administrators can access it.
+- Use server-side authorization.
+- Verify administrator roles against trusted database records.
+- Do not trust frontend role checks.
+- Students cannot assign themselves administrator privileges.
+- Protect all admin API routes.
+- Log important administrative actions.
+- Never expose service-role credentials in browser code.
+
+Do not use a hidden URL as the only security mechanism.
+
+If administrator accounts or roles do not exist, implement them securely using the existing architecture.
+
+## 3. Admin Dashboard Overview
+
+Display platform statistics:
+
+- Total registered students.
+- Verified students.
+- Pending verification requests.
+- Total reviews.
+- Pending reviews.
+- Published reviews.
+- Rejected reviews.
+- Withdrawn reviews.
+- Open review reports.
+- Total departments.
+- Total faculty members.
+- Total courses.
+
+All statistics must come from actual database records.
+
+Do not fabricate numbers.
+
+Include recent platform activity and pending administrative tasks.
+
+## 4. Student Verification Management
+
+Create a student verification management page.
+
+Administrators should be able to:
+
+- View pending verification requests.
+- View the student's registered EWU email.
+- Review submitted verification information, if any.
+- Approve verification.
+- Reject verification.
+- Suspend an account where justified.
+- View previous verification decisions.
+
+Requirements:
+- Keep verification information private.
+- Restrict access to sensitive evidence.
+- Record administrator ID and timestamps.
+- Require a reason for rejection or suspension.
+- Do not allow administrators to change a student's email-domain eligibility.
+- Preserve an audit trail.
+
+Only approve students according to the platform's verification policy.
+
+## 5. Review Moderation
+
+Create a dedicated review moderation page.
+
+Provide filters:
+- Pending
+- Published
+- Rejected
+- Withdrawn
+- Reported
+
+Each review entry should show:
+
+- Public username.
+- Course code and title.
+- Faculty member.
+- Academic term.
+- Rating breakdown.
+- Written feedback.
+- Submission date.
+- Report count, where applicable.
+
+### Moderator Actions
+
+Authorized moderators can:
+
+- Publish a review.
+- Reject a review.
+- Return a review for correction, if supported.
+- Review reported content.
+- View moderation history.
+
+Requirements:
+- Require a reason for rejection.
+- Preserve moderation history.
+- Never modify student ratings or written feedback on behalf of the student.
+- Do not suppress legitimate criticism simply because it is negative.
+- Do not allow moderators to alter calculated aggregate scores.
+- Ensure moderation status changes trigger rating recalculation.
+
+## 6. Review Reports and Appeals
+
+Create a report management system.
+
+Administrators should be able to:
+
+- View reported reviews.
+- View report categories and explanations.
+- Mark reports as under review.
+- Resolve reports.
+- Take appropriate moderation action.
+- Record resolution reasons.
+
+Students must not be able to see who reported a review.
+
+Prepare a fair appeal mechanism:
+- Allow affected students to appeal moderation decisions.
+- Record appeal submissions.
+- Allow authorized administrators to review appeals.
+- Preserve original moderation decisions and appeal history.
+
+Do not automatically remove a review merely because it receives a report.
+
+## 7. Academic Data Management
+
+Integrate the academic management features from Task 4.
+
+Provide admin access to manage:
+
+- Universities.
+- Departments.
+- Faculty.
+- Courses.
+- Academic terms.
+- Course offerings.
+
+Requirements:
+- Reuse existing academic management functionality.
+- Support create, edit, activate, and deactivate actions.
+- Preserve historical course offerings and reviews.
+- Prevent accidental deletion of referenced records.
+- Validate relationships and duplicate records.
+- Record significant administrative changes.
+
+Do not fabricate EWU academic records.
+
+## 8. Admin and Moderator Roles
+
+Support role-based access.
+
+Suggested roles:
+
+**Super Admin**
+- Full platform administration.
+- Manage administrator accounts and roles.
+- Access all administrative sections.
+
+**Administrator**
+- Manage student verification.
+- Manage academic records.
+- Manage reviews and reports.
+
+**Moderator**
+- Moderate reviews.
+- Review reports.
+- Handle moderation appeals where authorized.
+
+Requirements:
+- Define permissions centrally.
+- Apply permissions on the server and database.
+- Prevent privilege escalation.
+- Log role changes.
+- Do not allow users to grant themselves roles.
+
+If the existing architecture has a different secure role model, reuse it rather than introducing duplicate authorization systems.
+
+## 9. Audit Logs
+
+Create an audit log interface.
+
+Track important actions:
+
+- Student verification approval/rejection.
+- Account suspension.
+- Review publication/rejection.
+- Review appeal decisions.
+- Report resolution.
+- Academic record changes.
+- Administrator role changes.
+
+Each log should contain:
+- Action type.
+- Administrator or moderator identifier.
+- Target record.
+- Timestamp.
+- Reason, where applicable.
+
+Requirements:
+- Audit logs must not be editable by ordinary administrators.
+- Restrict access to authorized roles.
+- Never log passwords, OTP codes, or sensitive authentication tokens.
+
+## 10. Platform Settings
+
+Prepare a secure settings area for:
+
+- Review guidelines.
+- Moderation policy.
+- Review eligibility rules.
+- Platform announcement text.
+- Basic platform configuration.
+
+Requirements:
+- Validate settings.
+- Restrict sensitive configuration changes to Super Admin.
+- Maintain a change history.
+- Do not expose environment secrets through the settings interface.
+
+Do not implement arbitrary code execution or dynamic SQL configuration.
+
+## 11. Admin UI and Design
+
+Maintain CourseLens design identity:
+
+- Navy: #0A2342
+- Red: #B3262D
+- White: #FFFFFF
+- Background: #F5F6F8
+- Light grey: #E9EDF2
+
+Build:
+- Admin overview.
+- Student verification management.
+- Review moderation.
+- Report management.
+- Appeals management.
+- Academic data management.
+- Admin user and role management.
+- Audit logs.
+- Platform settings.
+
+Requirements:
+- Professional administrative interface.
+- Clear tables and filters.
+- Search and pagination.
+- Confirmation before sensitive actions.
+- Clear success and error states.
+- Responsive desktop and tablet layouts.
+- Accessible controls.
+
+Do not rely on color alone to communicate status.
+
+## 12. Security Requirements
+
+Implement and test:
+
+- Server-side admin authorization.
+- Role-based permissions.
+- RLS policies.
+- Ownership and access restrictions.
+- Audit logging.
+- Protection against privilege escalation.
+- Input validation.
+- Rate limiting where appropriate.
+- Secure handling of verification evidence.
+- Protection against unauthorized data exports.
+- No service-role credentials in frontend code.
+
+A hidden admin URL is not security.
+
+## 13. Testing
+
+Test:
+
+### Access
+- Public visitor cannot access admin routes.
+- Ordinary student cannot access admin routes.
+- Moderator can access only permitted sections.
+- Administrator can access permitted sections.
+- Super Admin can manage roles.
+- Unauthorized API requests are rejected.
+
+### Verification
+- Approve verification.
+- Reject verification with reason.
+- Suspend account with reason.
+- Verify audit logs.
+
+### Moderation
+- Publish review.
+- Reject review with reason.
+- Report review.
+- Resolve report.
+- Submit and review appeals.
+- Confirm rating aggregates update correctly.
+
+### Academic records
+- Create and update records.
+- Prevent invalid relationships.
+- Preserve historical records.
+
+### Security
+- RLS restrictions.
+- Privilege escalation attempts.
+- Unauthorized data access.
+- Audit log integrity.
+- Sensitive information protection.
+
+Also test dashboard responsiveness, accessibility, and production build.
+
+## 14. Documentation
+
+Create:
+- ADMIN_DASHBOARD.md
+- MODERATION_POLICY.md
+- ADMIN_ROLES_AND_PERMISSIONS.md
+- AUDIT_LOGGING.md
+
+Update:
+- PROJECT_OVERVIEW.md
+- ARCHITECTURE.md
+- SECURITY.md
+
+Document administrator setup, role permissions, moderation rules, appeal handling, audit events, and security controls.
+
+## 15. Development Rules
+
+- Complete Task 11 only.
+- Reuse existing authentication, academic management, review, and rating systems.
+- Do not duplicate existing tables or functionality.
+- Do not invent platform statistics or academic data.
+- Do not weaken student verification.
+- Do not change the `@std.ewubd.edu` email restriction.
+- Do not deploy to production.
+- Do not perform destructive database operations.
+- Preserve all existing user changes.
+
+## Completion Report
+
+Provide:
+1. Files created or modified.
+2. Admin dashboard sections completed.
+3. Student verification management.
+4. Review moderation and appeals.
+5. Academic management integration.
+6. Admin roles and permissions.
+7. Audit logging implementation.
+8. Security and RLS changes.
+9. Tests executed and results.
+10. Remaining issues or dependencies.
+
+**Scope restriction:** Complete Task 11 only. Do not start Task 12.
