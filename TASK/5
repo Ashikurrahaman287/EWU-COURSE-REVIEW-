@@ -1,0 +1,317 @@
+# TASK 05 — HOMEPAGE & DISCOVER
+
+## Objective
+
+Build the CourseLens public homepage and Discover experience.
+
+The homepage should immediately communicate what CourseLens does: helping students make informed academic decisions through transparent, student-written course and faculty reviews.
+
+Initial launch scope: East West University (EWU).
+
+The platform must remain clearly independent and must not imply official EWU ownership or endorsement.
+
+## 1. Inspect Before Coding
+
+Before making changes:
+
+- Inspect the completed work from Tasks 1–4.
+- Review the existing design system and component structure.
+- Review the academic database schema and available API routes.
+- Check authentication and public/private access rules.
+- Review Git status and preserve all existing changes.
+
+Do not rebuild existing components unnecessarily.
+
+If Tasks 1–4 are incomplete or their dependencies are broken, report the blockers before proceeding.
+
+## 2. Homepage Structure
+
+Build the homepage with these sections:
+
+### A. Navigation
+
+Include:
+- CourseLens logo/wordmark
+- Discover
+- Faculty
+- Courses
+- Departments
+- Sign In
+- Join / Create Account
+
+Requirements:
+- Responsive desktop and mobile navigation.
+- Clear active navigation states.
+- Sign In and Join buttons should connect to the existing authentication routes.
+- Do not use an unauthorized EWU logo.
+
+### B. Hero Section
+
+Main headline:
+
+**Choose Better Courses. Learn From Student Experiences.**
+
+Supporting text:
+
+"Explore honest student feedback about courses, faculty, teaching styles, and academic experiences at East West University."
+
+Primary CTA:
+**Explore Courses**
+
+Secondary CTA:
+**Find Faculty**
+
+Add a prominent search interface.
+
+Search placeholder:
+
+"Search courses, faculty members, or course codes..."
+
+The design should feel like a modern academic discovery platform, not a generic university website.
+
+### C. Search Experience
+
+Implement a functional global search.
+
+Users should be able to search:
+- Faculty names
+- Course codes
+- Course titles
+- Departments
+
+Requirements:
+- Search results should come from actual database records.
+- Use existing academic APIs or secure server-side queries.
+- Debounce search input.
+- Display relevant result categories.
+- Provide keyboard-friendly navigation.
+- Show loading, empty, and error states.
+- Prevent inactive academic records from appearing in public results.
+- Do not generate fake results.
+
+Selecting a result should navigate to its corresponding detail page when available.
+
+### D. Browse Categories
+
+Create three prominent discovery cards:
+
+1. Explore Faculty
+   - Find instructors.
+   - Explore teaching profiles and student feedback.
+
+2. Explore Courses
+   - Search course codes and titles.
+   - Understand course experiences.
+
+3. Explore Departments
+   - Browse academic departments.
+   - Discover their courses and faculty.
+
+Connect each card to the appropriate directory route.
+
+### E. How CourseLens Works
+
+Present a simple three-step explanation:
+
+1. Find
+   Search for a course or faculty member.
+
+2. Compare
+   Explore student feedback and course experiences.
+
+3. Decide
+   Make more informed academic choices.
+
+Clearly explain that reviews are submitted by verified students and displayed under public usernames.
+
+### F. Platform Trust Section
+
+Communicate the platform's principles:
+
+- Verified EWU student participation.
+- Pseudonymous public reviews.
+- Moderated content.
+- Transparent rating methodology.
+- No paid ratings or manipulated rankings.
+
+Do not make unsupported claims about the number of students, reviews, or faculty members.
+
+### G. Footer
+
+Include:
+- About CourseLens
+- Discover
+- Faculty
+- Courses
+- Departments
+- Community Guidelines
+- Privacy Policy
+- Terms of Service
+- Contact
+
+Add a clear independence statement:
+
+"CourseLens is an independent student review platform and is not affiliated with or endorsed by East West University."
+
+## 3. Discover Page
+
+Build a dedicated `/discover` page.
+
+Include:
+- Global search
+- Faculty results
+- Course results
+- Department results
+- Relevant filters
+- Pagination or incremental loading
+
+Users should be able to browse without signing in.
+
+Do not require authentication merely to view public academic information.
+
+## 4. Search Result Design
+
+Create clean, reusable result cards.
+
+Faculty result:
+- Faculty name
+- Department
+- Designation, if available
+- Link to faculty profile
+
+Course result:
+- Course code
+- Course title
+- Department
+- Credit hours, if available
+- Link to course detail
+
+Department result:
+- Department name
+- Department short code
+- Link to department page
+
+Do not display fabricated ratings or review counts.
+
+If a record has no reviews, do not display a misleading rating.
+
+## 5. Search Quality and Performance
+
+Implement:
+- Case-insensitive search.
+- Trimmed input.
+- Debounced requests.
+- Pagination.
+- Efficient database queries.
+- Appropriate indexes where necessary.
+- Safe input handling.
+- Search result limits.
+
+Avoid querying the entire database on every keystroke.
+
+Use existing database indexes and create additional migrations only when genuinely needed.
+
+## 6. Responsive Design
+
+Ensure the homepage and Discover page work properly on:
+
+- Desktop
+- Laptop
+- Tablet
+- Mobile
+
+Requirements:
+- Mobile-friendly search interface.
+- Responsive navigation.
+- Readable typography.
+- Consistent spacing.
+- Accessible contrast.
+- Clear interaction states.
+
+Maintain the established CourseLens visual identity:
+
+- Navy: #0A2342
+- Red: #B3262D
+- White: #FFFFFF
+- Background: #F5F6F8
+- Light grey: #E9EDF2
+
+Use a minimal academic editorial aesthetic with polished interactions and restrained animation.
+
+Avoid excessive gradients, unnecessary cards, and distracting motion.
+
+## 7. Accessibility and SEO
+
+Implement:
+- Semantic HTML.
+- Proper heading hierarchy.
+- Accessible form labels.
+- Keyboard navigation.
+- Visible focus states.
+- Appropriate metadata and page titles.
+- Open Graph metadata.
+- Descriptive page URLs.
+- Loading and empty-state accessibility.
+
+Do not expose private student information through metadata or search results.
+
+## 8. Testing
+
+Test:
+
+- Homepage rendering.
+- Desktop and mobile navigation.
+- Global search.
+- Faculty search.
+- Course search.
+- Department search.
+- Search with empty input.
+- Search with no matching results.
+- Search with special characters.
+- Inactive record filtering.
+- Pagination.
+- Navigation to result pages.
+- Public access without login.
+- Authentication CTA navigation.
+- Accessibility basics.
+- Production build.
+
+Use actual academic records only. If the database currently has no faculty or course records, show a well-designed empty state rather than invented content.
+
+## 9. Documentation
+
+Update:
+- PROJECT_OVERVIEW.md
+- DESIGN_SYSTEM.md
+- DEVELOPMENT_ROADMAP.md
+
+Create:
+- HOMEPAGE_AND_DISCOVER.md
+
+Document the routes, search architecture, APIs, filters, and empty-state behavior.
+
+## 10. Development Rules
+
+- Complete Task 5 only.
+- Do not start faculty profile or course detail implementation beyond what is necessary for navigation.
+- Do not build the review submission system.
+- Do not invent academic data.
+- Do not change the authentication domain restriction from Task 3.
+- Do not expose private database information.
+- Do not deploy to production.
+- Do not perform destructive database operations.
+- Preserve existing code and user changes.
+
+## Completion Report
+
+Provide:
+1. Files created or modified.
+2. Homepage sections completed.
+3. Discover page functionality.
+4. Search implementation and supported categories.
+5. APIs and database queries used.
+6. Responsive and accessibility improvements.
+7. Tests executed and results.
+8. Remaining issues or dependencies.
+
+**Scope restriction:** Complete Task 5 only. Do not start Task 6.
